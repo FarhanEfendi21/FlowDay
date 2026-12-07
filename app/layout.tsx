@@ -1,13 +1,20 @@
-import type { Metadata, Viewport } from 'next'
-import { Plus_Jakarta_Sans } from 'next/font/google'
-import { ThemeProvider } from '@/components/theme-provider'
-import { QueryProvider } from '@/providers/query-provider'
 import { SplashScreen } from '@/components/pwa/splash-screen'
+import { AuthProvider } from '@/providers/auth-provider'
+import { QueryProvider } from '@/providers/query-provider'
+import type { Metadata, Viewport } from 'next'
+import { ThemeProvider } from 'next-themes'
+import { Pixelify_Sans, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 
-const plusJakarta = Plus_Jakarta_Sans({ 
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: '--font-plus-jakarta',
+});
+
+const pixelifySans = Pixelify_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: '--font-pixelify',
 });
 
 // ─── PWA Metadata ─────────────────────────────────────────────
@@ -27,11 +34,11 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: '/icons/black-logo.png',
+        url: '/icons/favicon-light.png',
         media: '(prefers-color-scheme: light)',
       },
       {
-        url: '/icons/white-logo.png',
+        url: '/icons/favicon-dark.png',
         media: '(prefers-color-scheme: dark)',
       },
     ],
@@ -41,13 +48,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)',  color: '#0a0a0a' },
+    { media: '(prefers-color-scheme: light)', color: '#F6F6F9' },
+    { media: '(prefers-color-scheme: dark)', color: '#18181C' },
   ],
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
 }
 
@@ -57,23 +62,25 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* PWA meta tags for iOS */}
         <meta name="mobile-web-app-capable" content="yes" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
       </head>
-      <body className={`${plusJakarta.variable} font-sans antialiased`}>
+      <body className={`${plusJakarta.variable} ${pixelifySans.variable} font-sans antialiased`} suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem
-          disableTransitionOnChange
+          enableColorScheme={false}
         >
           <SplashScreen />
-          <QueryProvider>
-            {children}
-          </QueryProvider>
+          <AuthProvider>
+            <QueryProvider>
+              {children}
+            </QueryProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
