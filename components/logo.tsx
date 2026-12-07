@@ -1,8 +1,6 @@
 "use client"
 
-import Image from "next/image"
-import { useTheme } from "next-themes"
-import { useEffect, useState } from "react"
+import { cn } from "@/lib/utils"
 
 interface LogoProps {
   size?: number
@@ -11,52 +9,40 @@ interface LogoProps {
   textClassName?: string
 }
 
-export function Logo({ 
-  size = 32, 
-  className = "", 
-  showText = true,
-  textClassName = "text-lg font-semibold tracking-tight"
+export function Logo({
+  size = 32,
+  className = "",
 }: LogoProps) {
-  const { theme, systemTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
-
-  // Prevent hydration mismatch
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  // Determine current theme
-  const currentTheme = theme === "system" ? systemTheme : theme
-  const isDark = currentTheme === "dark"
-
-  // Show placeholder during SSR to prevent hydration mismatch
-  if (!mounted) {
-    return (
-      <>
-        <div 
-          className={`flex items-center justify-center rounded-lg bg-muted ${className}`}
-          style={{ width: size, height: size }}
-        />
-        {showText && (
-          <span className={textClassName}>FlowDay</span>
-        )}
-      </>
-    )
-  }
+  const fontSize = Math.round(size * 0.8)
 
   return (
-    <>
-      <Image
-        src={isDark ? "/icons/white-logo.png" : "/icons/black-logo.png"}
-        alt="FlowDay Logo"
-        width={size}
-        height={size}
-        className={`object-contain ${className}`}
-        priority
-      />
-      {showText && (
-        <span className={textClassName}>FlowDay</span>
+    <span
+      className={cn(
+        "inline-flex items-baseline font-sans leading-none text-foreground select-none",
+        className
       )}
-    </>
+      style={{ fontSize }}
+      aria-label="Flowday"
+    >
+      <span
+        className="inline-block"
+        style={{
+          fontWeight: 450,
+          transform: "skewX(-11deg)",
+          letterSpacing: "-0.045em",
+          marginRight: "-0.042em",
+        }}
+      >
+        <span style={{ letterSpacing: "-0.055em" }}>F</span>low
+      </span>
+      <span
+        style={{
+          fontWeight: 800,
+          letterSpacing: "-0.055em",
+        }}
+      >
+        day
+      </span>
+    </span>
   )
 }
