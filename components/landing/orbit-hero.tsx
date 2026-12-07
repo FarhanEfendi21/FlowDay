@@ -172,10 +172,10 @@ export function OrbitHero() {
 
   const visibleCards = useMemo(
     () =>
-      activeCategory
+      isDesktop && activeCategory
         ? FLOWDAY_CARDS.filter((c) => c.category === activeCategory)
         : FLOWDAY_CARDS,
-    [activeCategory]
+    [isDesktop, activeCategory]
   )
 
   const isDark = mounted ? resolvedTheme === "dark" : true
@@ -540,7 +540,7 @@ export function OrbitHero() {
         pointerRef.current.px = -999
         pointerRef.current.py = -999
       }}
-      className="relative flex w-full flex-1 flex-col justify-between overflow-hidden bg-transparent pt-6 text-foreground lg:pt-0 [perspective:1400px]"
+      className="relative flex w-full flex-1 flex-col justify-between overflow-hidden bg-transparent pt-3 text-foreground lg:pt-0 [perspective:1400px]"
     >
       {/* Desktop Flanking Orbital / Grid Stage */}
       {isDesktop && (
@@ -570,11 +570,11 @@ export function OrbitHero() {
       )}
 
       {/* Center Content Group */}
-      <div className="relative z-20 mx-auto flex w-full flex-col items-center gap-6 py-4 lg:my-auto lg:contents">
+      <div className="relative z-20 mx-auto my-auto flex w-full flex-col items-center gap-4 py-2 lg:contents">
         <div
           ref={heroRef}
           className={cn(
-            "relative z-30 mx-auto flex w-full min-w-0 max-w-2xl flex-col items-center rounded-[var(--radius-sheet)] bg-[radial-gradient(ellipse_at_center,rgba(246,246,249,0.88)_0%,rgba(246,246,249,0.74)_56%,transparent_84%)] px-4 py-6 text-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[radial-gradient(ellipse_at_center,rgba(24,24,28,0.84)_0%,rgba(24,24,28,0.68)_56%,transparent_84%)] sm:px-6 lg:my-auto lg:py-8",
+            "relative z-30 mx-auto flex w-full min-w-0 max-w-2xl flex-col items-center rounded-[var(--radius-sheet)] bg-[radial-gradient(ellipse_92%_86%_at_50%_48%,rgba(246,246,249,0.90)_0%,rgba(246,246,249,0.78)_64%,transparent_96%)] px-5 py-5 text-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[radial-gradient(ellipse_92%_86%_at_50%_48%,rgba(24,24,28,0.88)_0%,rgba(24,24,28,0.76)_64%,transparent_96%)] sm:px-7 sm:py-6 lg:my-auto lg:py-8",
             isDesktop && "pointer-events-none",
             focusedCard && "pointer-events-none scale-95 opacity-0",
             isDesktop && mode === "grid" && "-translate-y-[21vh] scale-[0.84]"
@@ -594,17 +594,17 @@ export function OrbitHero() {
               delay={40}
               ease="power3.out"
               textAlign="center"
-              className="w-full pb-1 font-pixel text-[clamp(2.25rem,4.8vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.02em] text-foreground"
+              className="w-full pb-1 font-pixel text-[clamp(2rem,8.5vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.02em] text-foreground dark:[text-shadow:0_2px_18px_rgba(24,24,28,0.75)]"
             />
           </div>
 
-          <p className="mt-4 max-w-[44ch] text-[0.9375rem] font-normal leading-[1.55] text-text-secondary sm:mt-5 sm:text-base">
+          <p className="mt-3.5 max-w-[38ch] text-[0.9375rem] font-normal leading-[1.55] text-text-secondary sm:mt-4 sm:max-w-[44ch] sm:text-base">
             Kelola tugas, tingkatkan fokus, serta bangun kebiasaan positif setiap
             hari. Semua dalam satu tempat.
           </p>
 
           {/* Primary Focal CTA (10% Acid Lime) + Secondary Action */}
-          <div className="pointer-events-auto mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
+          <div className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-6">
             <Link
               href={user ? "/dashboard" : "/register"}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-accent-focal-border bg-accent-focal px-5 text-[0.9375rem] font-semibold text-accent-focal-foreground shadow-[var(--glow-focal)] transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent-focal-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-6"
@@ -624,11 +624,11 @@ export function OrbitHero() {
             )}
           </div>
 
-          {/* Category Filter Chips (Solid Tier-2 controls, 8px chip radius, 44px tap targets) */}
+          {/* Desktop-only Category Filter Chips (hidden on mobile for cleaner vertical rhythm) */}
           <div
             role="group"
             aria-label="Filter modul Flowday"
-            className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-2 sm:mt-6"
+            className="pointer-events-auto mt-6 hidden flex-wrap items-center justify-center gap-2 lg:flex"
           >
             {ORBIT_CATEGORIES.map((category) => {
               const count = FLOWDAY_CARDS.filter((c) => c.category === category).length
@@ -667,8 +667,8 @@ export function OrbitHero() {
 
         {/* Mobile & Tablet Interactive Showcase */}
         {mounted && !isDesktop && galleryItems.length > 0 && (
-          <div className="relative z-20 w-full">
-            <div className="mx-auto h-[240px] w-full max-w-2xl sm:h-[280px]">
+          <div className="relative z-20 flex w-full flex-col items-center">
+            <div className="mx-auto h-[256px] w-full max-w-2xl sm:h-[296px]">
               <CircularGallery
                 items={galleryItems}
                 bend={1.6}
@@ -701,16 +701,16 @@ export function OrbitHero() {
               />
             </div>
 
-            <p className="mt-1 px-4 text-center text-xs text-text-secondary">
-              <span className="font-semibold text-foreground">Geser</span> untuk putar ·{" "}
-              <span className="font-semibold text-foreground">Ketuk kartu tengah</span> untuk detail
+            <p className="mt-1 inline-flex items-center rounded-[var(--radius-chip)] bg-background/80 px-3 py-1 text-center text-xs text-text-secondary">
+              <span className="font-semibold text-foreground">Geser</span>&nbsp;untuk putar ·&nbsp;
+              <span className="font-semibold text-foreground">Ketuk kartu tengah</span>&nbsp;untuk detail
             </p>
           </div>
         )}
       </div>
 
       {/* Bottom Tech Stack Strip & Desktop Mode Controls */}
-      <footer className="relative z-30 mx-auto mt-6 flex w-full max-w-6xl flex-col items-center gap-3 border-t border-border bg-background/80 px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:mt-0 lg:mb-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:rounded-[var(--radius-card)] lg:border lg:bg-background/75 lg:px-5 lg:py-3">
+      <footer className="relative z-30 mx-auto mt-3 flex w-full max-w-6xl flex-col items-center gap-2.5 border-t border-border bg-background/80 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:mt-0 lg:mb-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:rounded-[var(--radius-card)] lg:border lg:bg-background/75 lg:px-5 lg:py-3">
         <p
           className={cn(
             "hidden shrink-0 text-xs text-text-secondary transition-opacity duration-200 lg:block",
