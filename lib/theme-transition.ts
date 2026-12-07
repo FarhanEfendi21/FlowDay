@@ -1,49 +1,115 @@
+import { flushSync } from "react-dom"
+
+type ViewTransition = {
+  ready: Promise<void>
+  finished: Promise<void>
+  skipTransition?: () => void
+}
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => ViewTransition
+}
+
+let activeTransition: ViewTransition | null = null
+
+const disableCssTransitions = () => {
+  const style = document.createElement("style")
+  style.textContent =
+    "*, *::before, *::after { transition: none !important; }"
+  document.head.appendChild(style)
+
+  return () => {
+    // Force style recalc before removing so elements capture their final theme colors cleanly.
+    window.getComputedStyle(document.documentElement)
+    style.remove()
+  }
+}
+
 /**
- * Utility to handle smooth circular reveal theme transitions using the View Transitions API.
+ * Circular reveal theme transition using the View Transitions API.
  */
 export const toggleThemeWithTransition = (
   newTheme: string,
   setTheme: (theme: string) => void,
-  event?: React.MouseEvent | MouseEvent | any
+  event?: React.MouseEvent<HTMLElement> | MouseEvent
 ) => {
-  // Fallback for browsers that don't support View Transitions
-  if (!(document as any).startViewTransition) {
-    setTheme(newTheme);
-    return;
+  const doc = document as ViewTransitionDocument
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches
+
+  if (!doc.startViewTransition || prefersReducedMotion) {
+    setTheme(newTheme)
+    return
   }
 
-  // Get the click position, or default to center of screen
-  const x = event?.clientX ?? window.innerWidth / 2;
-  const y = event?.clientY ?? window.innerHeight / 2;
-  
-  // Calculate the distance to the farthest corner
+  let x = window.innerWidth / 2
+  let y = window.innerHeight / 2
+
+  if (event) {
+    const hasPointerCoords =
+      typeof event.clientX === "number" &&
+      typeof event.clientY === "number" &&
+      (event.clientX !== 0 || event.clientY !== 0)
+    if (hasPointerCoords) {
+      x = event.clientX
+      y = event.clientY
+    } else if ("currentTarget" in event && event.currentTarget instanceof Element) {
+      const rect = event.currentTarget.getBoundingClientRect()
+      x = rect.left + rect.width / 2
+      y = rect.top + rect.height / 2
+    }
+  }
+
   const endRadius = Math.hypot(
     Math.max(x, window.innerWidth - x),
     Math.max(y, window.innerHeight - y)
-  );
+  )
 
-  // Start the transition
-  const transition = (document as any).startViewTransition(() => {
-    setTheme(newTheme);
-  });
+  activeTransition?.skipTransition?.()
 
-  // Animation logic
-  transition.ready.then(() => {
-    const isDark = newTheme === "dark";
-    
-    document.documentElement.animate(
-      {
-        clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${endRadius}px at ${x}px ${y}px)`,
-        ],
-      },
-      {
-        duration: 500,
-        easing: "ease-in-out",
-        // The reveal effect works by animating the "new" view on top of the "old" one
-        pseudoElement: "::view-transition-new(root)",
+  let restoreTransitions: (() => void) | null = null
+
+  const transition = doc.startViewTransition(() => {
+    restoreTransitions = disableCssTransitions()
+    // next-themes applies .dark in useEffect (post-paint), so sync the class immediately for the new snapshot.
+    document.documentElement.classList.remove("light", "dark")
+    document.documentElement.classList.add(newTheme)
+    flushSync(() => {
+      setTheme(newTheme)
+    })
+  })
+
+  activeTransition = transition
+
+  transition.ready
+    .then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 750,
+          easing: "cubic-bezier(0.42, 0, 0.18, 1)",
+          fill: "both",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      )
+    })
+    .catch(() => {
+      // Ignore AbortError when rapid clicks supersede an active view transition.
+    })
+
+  transition.finished
+    .catch(() => {})
+    .finally(() => {
+      if (activeTransition === transition) {
+        activeTransition = null
       }
-    );
-  });
-};
+      restoreTransitions?.()
+      restoreTransitions = null
+    })
+}
