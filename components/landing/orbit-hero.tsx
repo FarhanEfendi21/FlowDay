@@ -701,11 +701,6 @@ export function OrbitHero() {
                 }}
               />
             </div>
-
-            <p className="mt-1 inline-flex items-center rounded-[var(--radius-chip)] bg-background/80 px-3 py-1 text-center text-xs text-text-secondary">
-              <span className="font-semibold text-foreground">Geser</span>&nbsp;untuk putar ·&nbsp;
-              <span className="font-semibold text-foreground">Ketuk kartu tengah</span>&nbsp;untuk detail
-            </p>
           </div>
         )}
       </div>
@@ -815,14 +810,7 @@ export function OrbitHero() {
             >
               {/* Top HIG header row: metadata chip + close button */}
               <div className="flex items-center justify-between gap-3">
-                <span
-                  className={cn(
-                    "inline-flex items-center rounded-[var(--radius-chip)] px-2.5 py-1 text-xs font-semibold tabular-nums",
-                    focusedCard.accentTone === "lime"
-                      ? "bg-accent-tint text-accent-text"
-                      : "bg-primary-tint text-primary-text"
-                  )}
-                >
+                <span className="inline-flex items-center rounded-[var(--radius-chip)] bg-primary-tint px-2.5 py-1 text-xs font-semibold tabular-nums text-primary-text">
                   {focusedCard.category} · {focusedCard.metricValue}
                 </span>
 
@@ -859,12 +847,7 @@ export function OrbitHero() {
                   <li key={hl} className="flex items-start gap-2.5">
                     <Check
                       strokeWidth={2}
-                      className={cn(
-                        "mt-0.5 h-4 w-4 shrink-0",
-                        focusedCard.accentTone === "lime"
-                          ? "text-accent-text"
-                          : "text-primary-text"
-                      )}
+                      className="mt-0.5 h-4 w-4 shrink-0 text-primary-text"
                       aria-hidden="true"
                     />
                     <span>{hl}</span>

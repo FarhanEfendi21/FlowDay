@@ -15,45 +15,32 @@ export function OrbitCardVisual({
   compact = false,
   active = false,
 }: OrbitCardVisualProps) {
-  const isLime = card.accentTone === "lime"
-
   return (
     <div
       className={cn(
-        // Solid Tier-1 card surface (R-10: no blur on cards, R-12: flat cards separated by surface + 1px border)
+        // Unified Electric Violet accent across all Tier-1 solid module cards
         "group/card relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[var(--radius-card)] border bg-surface-1 text-card-foreground transition-[border-color,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
         active
-          ? isLime
-            ? "border-[var(--accent-focal-border)]"
-            : "border-primary"
-          : "border-border hover:border-border-control",
+          ? "border-primary"
+          : "border-border hover:border-primary/70",
         compact ? "p-3.5" : "p-4"
       )}
     >
-      {/* Top hairline bar visible on hover/active to signal interactive selection */}
+      {/* Top hairline bar visible on hover/active */}
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-x-100",
-          active ? "scale-x-100" : "scale-x-0",
-          isLime ? "bg-[var(--accent-focal-border)]" : "bg-primary"
+          "pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left bg-primary transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-x-100",
+          active ? "scale-x-100" : "scale-x-0"
         )}
       />
 
       {/* Top metadata row: Pixelify tabular index + sentence-case category */}
       <div className="flex items-center justify-between border-b border-border pb-2 text-[11px] font-medium text-text-secondary">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 font-pixel text-xs font-semibold tabular-nums",
-            isLime ? "text-accent-text" : "text-primary-text"
-          )}
-        >
+        <span className="inline-flex items-center gap-1.5 font-pixel text-xs font-semibold tabular-nums text-primary-text">
           <span
             aria-hidden="true"
-            className={cn(
-              "h-1.5 w-1.5 rounded-full",
-              isLime ? "bg-[var(--accent-focal-border)]" : "bg-primary"
-            )}
+            className="h-1.5 w-1.5 rounded-full bg-primary"
           />
           {card.number}
         </span>
@@ -90,8 +77,7 @@ export function OrbitCardVisual({
           aria-hidden="true"
           strokeWidth={1.75}
           className={cn(
-            "h-3.5 w-3.5 shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-x-0 group-hover/card:opacity-100",
-            isLime ? "text-accent-text" : "text-primary-text",
+            "h-3.5 w-3.5 shrink-0 text-primary-text transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:translate-x-0 group-hover/card:opacity-100",
             active ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0"
           )}
         />
@@ -113,39 +99,15 @@ export function renderOrbitCardImage(
   const ctx = canvas.getContext("2d")
   if (!ctx) return ""
 
-  const isLime = card.accentTone === "lime"
-
-  // Exact DESIGN.md WCAG-verified surface and ink tokens
+  // Unified Electric Violet accent palette matching DESIGN.md WCAG tokens
   const bg = isDark ? "#202026" : "#FFFFFF"
   const border = isDark ? "rgba(255, 255, 255, 0.12)" : "rgba(24, 24, 28, 0.12)"
   const fg = isDark ? "#F5F5F7" : "#18181C"
   const secondary = isDark ? "#A8A8B8" : "#525260"
-  const accentText = isLime
-    ? isDark
-      ? "#B9F500"
-      : "#3F6000"
-    : isDark
-      ? "#B191FF"
-      : "#5D29DE"
-  const accentBar = isLime
-    ? isDark
-      ? "#B9F500"
-      : "#4E7300"
-    : "#723BFA"
-  const chipBg = isLime
-    ? isDark
-      ? "rgba(185, 245, 0, 0.14)"
-      : "#ECFBC2"
-    : isDark
-      ? "rgba(114, 59, 250, 0.18)"
-      : "#F1ECFE"
-  const chipInk = isLime
-    ? isDark
-      ? "#B9F500"
-      : "#345000"
-    : isDark
-      ? "#D6C7FF"
-      : "#4C1EC4"
+  const accentText = isDark ? "#B191FF" : "#5D29DE"
+  const accentBar = "#723BFA"
+  const chipBg = isDark ? "rgba(114, 59, 250, 0.18)" : "#F1ECFE"
+  const chipInk = isDark ? "#D6C7FF" : "#4C1EC4"
 
   const sans =
     '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
@@ -154,7 +116,7 @@ export function renderOrbitCardImage(
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, W, H)
 
-  // Top 4px subtle accent bar
+  // Top 6px Electric Violet accent hairline
   ctx.fillStyle = accentBar
   ctx.fillRect(0, 0, W, 6)
 
@@ -201,7 +163,7 @@ export function renderOrbitCardImage(
   ctx.textBaseline = "alphabetic"
   ctx.fillText(card.titleAccent, pad, 348)
 
-  // Compact metric chip (8px radius scaled x2 -> 16px on 520px canvas)
+  // Compact metric chip
   ctx.font = `600 20px ${sans}`
   const chipW = Math.min(W - pad * 2, ctx.measureText(card.metricValue).width + 32)
   ctx.fillStyle = chipBg

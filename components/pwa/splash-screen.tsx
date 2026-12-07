@@ -130,9 +130,9 @@ export function SplashScreen() {
       )}
     >
       <div className="splash-mark flex flex-col items-center">
-        {/* Compact logo with no background circle */}
+        {/* Balanced logo with no background circle */}
         <Logo
-          size={26}
+          size={38}
           className={isDarkTheme ? "text-[#F5F5F7]" : "text-[#18181C]"}
         />
 
@@ -140,7 +140,7 @@ export function SplashScreen() {
         <div
           aria-hidden="true"
           className={cn(
-            "mt-5 h-[3px] w-36 overflow-hidden rounded-full",
+            "mt-5 h-[3px] w-40 overflow-hidden rounded-full",
             isDarkTheme ? "bg-[#292933]" : "bg-[#E2E2EC]"
           )}
         >

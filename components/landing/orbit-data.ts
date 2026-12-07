@@ -1,5 +1,4 @@
 export type FlowdayCategory = "Tugas" | "Fokus" | "Habit" | "Sistem"
-export type AccentTone = "violet" | "lime"
 
 export interface FlowdayModuleCard {
   id: string
@@ -13,7 +12,6 @@ export interface FlowdayModuleCard {
   summary: string
   highlights: string[]
   tilt: number
-  accentTone: AccentTone
   route: string
 }
 
@@ -42,7 +40,6 @@ export const FLOWDAY_CARDS: FlowdayModuleCard[] = [
       "Urutan otomatis tugas aktif dan deadline terdekat",
     ],
     tilt: -10,
-    accentTone: "lime",
     route: "/dashboard/tasks",
   },
   {
@@ -62,7 +59,6 @@ export const FLOWDAY_CARDS: FlowdayModuleCard[] = [
       "Filter cepat per mata kuliah di halaman Tasks",
     ],
     tilt: 8,
-    accentTone: "violet",
     route: "/dashboard/tasks",
   },
   {
@@ -82,7 +78,6 @@ export const FLOWDAY_CARDS: FlowdayModuleCard[] = [
       "Riwayat durasi fokus tersimpan ke halaman Analytics",
     ],
     tilt: -7,
-    accentTone: "lime",
     route: "/dashboard/tasks",
   },
   {
@@ -102,7 +97,6 @@ export const FLOWDAY_CARDS: FlowdayModuleCard[] = [
       "Distribusi prioritas high, medium, dan low",
     ],
     tilt: 11,
-    accentTone: "violet",
     route: "/dashboard/analytics",
   },
   {
@@ -122,7 +116,6 @@ export const FLOWDAY_CARDS: FlowdayModuleCard[] = [
       "Tampilan adaptif 7 hari di desktop dan 2 hari di mobile",
     ],
     tilt: -9,
-    accentTone: "violet",
     route: "/dashboard/habits",
   },
   {
@@ -142,7 +135,6 @@ export const FLOWDAY_CARDS: FlowdayModuleCard[] = [
       "Kontrol izin notifikasi langsung dari halaman Settings",
     ],
     tilt: 8,
-    accentTone: "violet",
     route: "/dashboard/settings",
   },
   {
@@ -162,7 +154,6 @@ export const FLOWDAY_CARDS: FlowdayModuleCard[] = [
       "Banner indikator otomatis saat koneksi terputus dan pulih",
     ],
     tilt: -8,
-    accentTone: "violet",
     route: "/dashboard",
   },
   {
@@ -182,7 +173,6 @@ export const FLOWDAY_CARDS: FlowdayModuleCard[] = [
       "Dialog konfirmasi ganda sebelum penghapusan permanen",
     ],
     tilt: 9,
-    accentTone: "violet",
     route: "/dashboard/trash",
   },
 ]

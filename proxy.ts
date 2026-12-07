@@ -56,6 +56,7 @@ function redirectWithCookies(url: URL, sourceResponse: NextResponse): NextRespon
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const isProtected = pathname.startsWith('/dashboard')
+  const isDashboardRoot = pathname === '/dashboard'
   const isAuthPage = pathname === '/login' || pathname === '/register'
   const isLandingPage = pathname === '/'
 
@@ -64,6 +65,12 @@ export async function proxy(request: NextRequest) {
   // Fast-path when no Supabase session cookie exists:
   // avoids unnecessary auth round-trips on public routes.
   if (!hasSessionCookie) {
+    if (isDashboardRoot) {
+      const landingUrl = request.nextUrl.clone()
+      landingUrl.pathname = '/'
+      landingUrl.search = ''
+      return NextResponse.redirect(landingUrl)
+    }
     if (isProtected) {
       const loginUrl = request.nextUrl.clone()
       loginUrl.pathname = '/login'
@@ -116,6 +123,13 @@ export async function proxy(request: NextRequest) {
   }
 
   // ─── Protected routes ──────────────────────────────────────
+  if (isDashboardRoot && !user) {
+    const landingUrl = request.nextUrl.clone()
+    landingUrl.pathname = '/'
+    landingUrl.search = ''
+    return redirectWithCookies(landingUrl, supabaseResponse)
+  }
+
   if (isProtected && !user) {
     const loginUrl = request.nextUrl.clone()
     loginUrl.pathname = '/login'

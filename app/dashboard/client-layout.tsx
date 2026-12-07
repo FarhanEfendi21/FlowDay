@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -8,7 +9,12 @@ import { toggleThemeWithTransition } from "@/lib/theme-transition"
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/ui/user-avatar"
 import { Logo } from "@/components/logo"
-import { StaggeredMenu } from "@/components/ui/StaggeredMenu"
+
+// Lazy-load GSAP-backed mobile menu so desktop never downloads/runs GSAP
+const StaggeredMenu = dynamic(
+  () => import("@/components/ui/StaggeredMenu").then((m) => m.StaggeredMenu),
+  { ssr: false, loading: () => null }
+)
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,14 +65,30 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname()
 
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
+  const [isMobileViewport, setIsMobileViewport] = useState(false)
   const { user } = useAuth()
 
-  // Prevent hydration mismatch
+  // Prevent hydration mismatch + track mobile breakpoint so GSAP menu only mounts on mobile
   useEffect(() => {
     setMounted(true)
+    const mq = window.matchMedia("(max-width: 767px)")
+    const update = () => setIsMobileViewport(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
   }, [])
+
+  const mobileMenuItems = useMemo(
+    () =>
+      navigation.map((n) => ({
+        label: n.name,
+        link: n.href,
+        icon: <n.icon className="w-5 h-5" />,
+      })),
+    []
+  )
 
   // Ensure existing users have avatar_seed (migration)
   useEffect(() => {
@@ -98,7 +120,7 @@ export default function DashboardLayout({
     } finally {
       // replace() removes /dashboard from history so the back-button
       // cannot restore the old authenticated session.
-      window.location.replace('/login')
+      window.location.replace('/')
     }
   }
 
@@ -118,7 +140,7 @@ export default function DashboardLayout({
           {/* Logo */}
           <div className="flex h-16 items-center justify-between border-b border-border px-6">
             <Link href="/dashboard" className="flex items-center gap-2">
-              <Logo size={32} showText={true} />
+              <Logo size={32} showText={false} />
             </Link>
           </div>
 
@@ -149,11 +171,11 @@ export default function DashboardLayout({
           <div className="border-t border-border p-4 space-y-3">
             {/* Theme toggle and notifications */}
             <div className="grid grid-cols-2 gap-2">
-              <NotificationBell className="w-full h-10" />
+              {mounted && !isMobileViewport && <NotificationBell className="w-full h-10" />}
               {mounted && (
                 <Button
                   variant="ghost"
-                  onClick={(e) => toggleThemeWithTransition(theme === "dark" ? "light" : "dark", setTheme, e)}
+                  onClick={(e) => toggleThemeWithTransition(resolvedTheme === "dark" ? "light" : "dark", setTheme, e)}
                   className="w-full h-10"
                 >
                   <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
@@ -213,7 +235,8 @@ export default function DashboardLayout({
 
       {/* Main content */}
       <div className="md:pl-64 pb-16 md:pb-0">
-        {/* Mobile Navigation & Header (Replaces topbar and bottom nav) */}
+        {/* Mobile Navigation & Header (Only mounted on mobile viewports) */}
+        {mounted && isMobileViewport && (
         <StaggeredMenu
           className="md:hidden"
           isFixed={true}
@@ -221,11 +244,7 @@ export default function DashboardLayout({
           colors={['var(--primary)', 'color-mix(in oklch, var(--primary), transparent 50%)']}
           currentPath={pathname}
           displayItemNumbering={true}
-          items={navigation.map(n => ({ 
-            label: n.name, 
-            link: n.href, 
-            icon: <n.icon className="w-5 h-5" /> 
-          }))}
+          items={mobileMenuItems}
           headerLeft={
             <Link href="/dashboard" className="flex items-center gap-2 pl-2">
               <Logo size={28} showText={false} />
@@ -239,7 +258,7 @@ export default function DashboardLayout({
                   variant="ghost"
                   size="icon"
                   className="mr-1"
-                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                  onClick={(e) => toggleThemeWithTransition(resolvedTheme === "dark" ? "light" : "dark", setTheme, e)}
                 >
                   <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
                   <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
@@ -286,6 +305,7 @@ export default function DashboardLayout({
             </>
           }
         />
+        )}
 
         {/* Placeholder for fixed header on mobile */}
         <div className="h-[60px] md:hidden border-b border-border bg-background/80 backdrop-blur-xl sticky top-0 z-10" aria-hidden="true" />
