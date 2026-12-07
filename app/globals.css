@@ -194,54 +194,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* ── Splash Screen Choreography ─────────────────────────────────── */
-@keyframes splash-rail-in {
-  from {
-    opacity: 0;
-    transform: translateY(-50%) scaleX(0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(-50%) scaleX(1);
-  }
-}
-
-@keyframes splash-mark-rise {
-  from {
-    opacity: 0;
-    transform: translateY(108%);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes splash-sub-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-108%);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes splash-horizon-sweep {
-  from {
-    transform: translateZ(0) scaleX(0);
-  }
-
-  to {
-    transform: translateZ(0) scaleX(1);
-  }
-}
-
-@keyframes splash-meta-in {
+/* Splash Screen Animation (flat, smooth, GPU-composited) */
+@keyframes splash-mark-in {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -253,25 +207,13 @@
   }
 }
 
-@keyframes splash-content-out {
+@keyframes splash-progress-fill {
   from {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateZ(0) scaleX(0);
   }
 
   to {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-}
-
-@keyframes splash-curtain-out {
-  from {
-    clip-path: inset(0 0 0% 0);
-  }
-
-  to {
-    clip-path: inset(0 0 100% 0);
+    transform: translateZ(0) scaleX(1);
   }
 }
 
@@ -285,51 +227,27 @@
   }
 }
 
-.splash-rail {
-  animation: splash-rail-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .splash-mark {
-  animation: splash-mark-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+  animation: splash-mark-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.splash-sweep {
-  animation: splash-horizon-sweep 1260ms cubic-bezier(0.42, 0, 0.18, 1) 180ms both;
-}
-
-.splash-sub {
-  animation: splash-sub-drop 460ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
-}
-
-.splash-meta {
-  animation: splash-meta-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+.splash-progress {
+  animation: splash-progress-fill 980ms cubic-bezier(0.4, 0, 0.2, 1) 120ms both;
 }
 
 .splash-stage-exit {
-  animation: splash-curtain-out 460ms cubic-bezier(0.76, 0, 0.24, 1) 60ms both;
-}
-
-.splash-content-exit {
-  animation: splash-content-out 240ms cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  animation: splash-fade-exit 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .splash-rail,
   .splash-mark,
-  .splash-sweep,
-  .splash-sub,
-  .splash-meta {
+  .splash-progress {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
   }
 
   .splash-stage-exit {
-    animation: splash-fade-exit 200ms ease-out forwards;
-  }
-
-  .splash-content-exit {
-    animation: none;
+    animation: splash-fade-exit 160ms ease-out forwards;
   }
 }
 

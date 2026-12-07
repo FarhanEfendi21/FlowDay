@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
   Moon,
   Sun,
   X,
@@ -790,7 +791,7 @@ export function OrbitHero() {
         </div>
       </footer>
 
-      {/* Focus Detail Overlay: Tier-3 Frosted Material #2 (R-10 compliant) */}
+      {/* Focus Detail Modal: Minimalist single-column Apple HIG sheet (Tier-3 Frost #2, no nested card) */}
       <AnimatePresence>
         {focusedCard && (
           <motion.div
@@ -798,105 +799,111 @@ export function OrbitHero() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181C]/70 p-4 dark:bg-[#0D0D10]/75"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181C]/72 p-4 dark:bg-[#0D0D10]/78"
             onClick={closeCardDetail}
           >
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-labelledby="focus-card-title"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: 10, scale: 0.98 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="surface-frost relative grid w-full max-w-3xl gap-6 rounded-[var(--radius-sheet)] p-6 text-foreground sm:grid-cols-12 sm:p-8"
+              className="surface-frost relative w-full max-w-[440px] rounded-[var(--radius-sheet)] p-6 text-foreground sm:p-7"
             >
-              <button
-                ref={closeBtnRef}
-                type="button"
-                onClick={closeCardDetail}
-                aria-label="Tutup detail modul"
-                className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border border-border-control bg-surface-2 text-foreground transition-colors hover:bg-surface-3 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <X strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
-              </button>
+              {/* Top HIG header row: metadata chip + close button */}
+              <div className="flex items-center justify-between gap-3">
+                <span
+                  className={cn(
+                    "inline-flex items-center rounded-[var(--radius-chip)] px-2.5 py-1 text-xs font-semibold tabular-nums",
+                    focusedCard.accentTone === "lime"
+                      ? "bg-accent-tint text-accent-text"
+                      : "bg-primary-tint text-primary-text"
+                  )}
+                >
+                  {focusedCard.category} · {focusedCard.metricValue}
+                </span>
 
-              <div className="sm:col-span-5">
-                <div className="mx-auto h-56 w-full max-w-[240px] sm:h-72">
-                  <OrbitCardVisual card={focusedCard} active />
-                </div>
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  onClick={closeCardDetail}
+                  aria-label="Tutup detail modul"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-border-control bg-surface-2 text-foreground transition-colors hover:bg-surface-3 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <X strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
+                </button>
               </div>
 
-              <div className="flex flex-col justify-between space-y-5 sm:col-span-7">
-                <div className="pr-10 sm:pr-12">
-                  <span
-                    className={cn(
-                      "inline-flex items-center rounded-[var(--radius-chip)] px-2.5 py-1 text-xs font-semibold tabular-nums",
-                      focusedCard.accentTone === "lime"
-                        ? "bg-accent-tint text-accent-text"
-                        : "bg-primary-tint text-primary-text"
-                    )}
+              {/* Clean, to-the-point module info */}
+              <div className="mt-4">
+                <h2
+                  id="focus-card-title"
+                  className="font-pixel text-[clamp(1.5rem,3vw,1.875rem)] font-semibold leading-[1.15] tracking-[-0.015em] text-foreground"
+                >
+                  {focusedCard.title}
+                </h2>
+                <p className="mt-1 text-sm font-medium text-text-secondary">
+                  {focusedCard.subtitle}
+                </p>
+                <p className="mt-3 text-[0.9375rem] leading-[1.55] text-foreground/90">
+                  {focusedCard.summary}
+                </p>
+              </div>
+
+              {/* Concise bullet highlights */}
+              <ul className="mt-5 space-y-2.5 border-t border-border pt-4 text-sm text-text-secondary">
+                {focusedCard.highlights.map((hl) => (
+                  <li key={hl} className="flex items-start gap-2.5">
+                    <Check
+                      strokeWidth={2}
+                      className={cn(
+                        "mt-0.5 h-4 w-4 shrink-0",
+                        focusedCard.accentTone === "lime"
+                          ? "text-accent-text"
+                          : "text-primary-text"
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span>{hl}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Centered action footer */}
+              <div className="mt-6 flex flex-col items-center gap-3 border-t border-border pt-5">
+                <Link
+                  href={user ? focusedCard.route : "/register"}
+                  className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-control)] bg-primary px-6 text-sm font-semibold text-primary-foreground transition-all duration-150 hover:bg-primary-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {user ? "Buka Modul Ini" : "Daftar dan Pakai Modul"}
+                </Link>
+
+                <div className="flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border border-border-control bg-surface-2 text-foreground transition-colors hover:bg-surface-3 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    onClick={() => cycleFocused(-1)}
+                    aria-label="Modul sebelumnya"
                   >
-                    {focusedCard.category} · {focusedCard.metricValue}
+                    <ArrowLeft strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <span className="min-w-[3.5rem] text-center text-xs font-medium tabular-nums text-text-secondary">
+                    {String(
+                      Math.max(1, visibleCards.findIndex((c) => c.id === focusedCard.id) + 1)
+                    ).padStart(2, "0")}{" "}
+                    / {String(visibleCards.length).padStart(2, "0")}
                   </span>
-                  <h2
-                    id="focus-card-title"
-                    className="mt-3 font-pixel text-[clamp(1.5rem,2.5vw,2rem)] font-semibold leading-[1.15] tracking-[-0.015em] text-foreground"
+                  <button
+                    type="button"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border border-border-control bg-surface-2 text-foreground transition-colors hover:bg-surface-3 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    onClick={() => cycleFocused(1)}
+                    aria-label="Modul berikutnya"
                   >
-                    {focusedCard.title}
-                  </h2>
-                  <p className="mt-1 text-sm font-medium text-text-secondary">
-                    {focusedCard.subtitle}
-                  </p>
-                  <p className="mt-4 text-[0.9375rem] leading-[1.55] text-foreground/95">
-                    {focusedCard.summary}
-                  </p>
-
-                  <ul className="mt-4 space-y-2 border-t border-border pt-4 text-sm text-text-secondary">
-                    {focusedCard.highlights.map((hl) => (
-                      <li key={hl} className="flex items-start gap-2.5">
-                        <span
-                          className={cn(
-                            "mt-2 h-1.5 w-1.5 shrink-0 rounded-full",
-                            focusedCard.accentTone === "lime"
-                              ? "bg-[var(--accent-focal-border)]"
-                              : "bg-primary"
-                          )}
-                          aria-hidden="true"
-                        />
-                        <span>{hl}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                  <Link
-                    href={user ? focusedCard.route : "/register"}
-                    className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-control)] bg-primary px-5 text-sm font-semibold text-primary-foreground transition-all duration-150 hover:bg-primary-hover active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    {user ? "Buka Modul Ini" : "Daftar dan Pakai Modul"}
-                  </Link>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border border-border-control bg-surface-2 text-foreground transition-colors hover:bg-surface-3 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                      onClick={() => cycleFocused(-1)}
-                      aria-label="Modul sebelumnya"
-                    >
-                      <ArrowLeft strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border border-border-control bg-surface-2 text-foreground transition-colors hover:bg-surface-3 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                      onClick={() => cycleFocused(1)}
-                      aria-label="Modul berikutnya"
-                    >
-                      <ArrowRight strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
-                    </button>
-                  </div>
+                    <ArrowRight strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
+                  </button>
                 </div>
               </div>
             </motion.div>

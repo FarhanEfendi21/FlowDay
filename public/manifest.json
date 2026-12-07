@@ -1,13 +1,13 @@
 {
   "name": "FlowDay",
   "short_name": "FlowDay",
-  "description": "Task & Habit Planner untuk Mahasiswa — kelola tugas kuliah dan bangun kebiasaan produktif.",
-  "start_url": "/dashboard",
+  "description": "Task & Habit Planner untuk Mahasiswa, kelola tugas kuliah dan bangun kebiasaan produktif.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#18181C",
+  "background_color": "#18181C",
   "lang": "id",
   "categories": [
     "productivity",

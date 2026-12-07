@@ -1,20 +1,35 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { MotionConfig } from "framer-motion"
 import { useTheme } from "next-themes"
 import Heatwave from "@/components/ui/heatwave"
 import { LandingHeader, OrbitHero } from "@/components/landing/orbit-hero"
+import { useAuth } from "@/features/auth"
 
 const HEATWAVE_COLORS = ["#4a3a9c", "#8eb2ea", "#6e8c3c", "#d6f2ef", "#f2d48c"]
 
 export default function LandingPage() {
+  const router = useRouter()
+  const { user } = useAuth()
   const { resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Client-side fallback for PWA offline or client nav when session is already active
+  useEffect(() => {
+    if (user) {
+      router.replace("/dashboard")
+    }
+  }, [user, router])
+
+  if (user) {
+    return <div className="min-h-dvh bg-background" aria-busy="true" />
+  }
 
   const isDark = mounted ? resolvedTheme === "dark" : true
 
